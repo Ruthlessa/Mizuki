@@ -6,10 +6,34 @@
 	let devicesData = null;
 	let i18nData = null;
 
+	function escapeHtml(value) {
+		return String(value).replace(/[&<>"']/g, (char) => {
+			switch (char) {
+				case "&":
+					return "&amp;";
+				case "<":
+					return "&lt;";
+				case ">":
+					return "&gt;";
+				case '"':
+					return "&quot;";
+				case "'":
+					return "&#39;";
+				default:
+					return char;
+			}
+		});
+	}
+
 	function createDeviceCard(device, index, viewDetailsText) {
+		const safeLink = escapeHtml(device.link);
+		const safeImage = escapeHtml(device.image);
+		const safeName = escapeHtml(device.name);
+		const safeViewDetailsText = escapeHtml(viewDetailsText);
+
 		// Create device card HTML dynamically
 		return `<a
-			href="${device.link}"
+			href="${safeLink}"
 			target="_blank"
 			rel="noopener noreferrer"
 			class="device-card group relative overflow-hidden rounded-xl border border-[var(--line-divider)] bg-[var(--card-bg)] transition-all duration-300 hover:border-[var(--primary)]/50 hover:shadow-md hover:shadow-black/5 dark:hover:shadow-white/5 hover:scale-[1.02] hover:-translate-y-0.5 block cursor-pointer"
@@ -19,8 +43,8 @@
 				<div class="flex justify-center items-center h-48 bg-gradient-to-br from-[var(--card-bg)] to-[var(--btn-regular-bg)] rounded-lg overflow-hidden relative">
 					<div class="absolute inset-0 bg-[var(--primary)]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
 					<img
-						src="${device.image}"
-						alt="${device.name}"
+						src="${safeImage}"
+						alt="${safeName}"
 						class="w-auto h-full max-h-full object-contain group-hover:scale-110 transition-all duration-500 drop-shadow-md relative z-10"
 						loading="lazy"
 					/>
