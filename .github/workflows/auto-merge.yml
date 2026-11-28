@@ -15,7 +15,8 @@ jobs:
       pull-requests: write
     steps:
       - name: Enable auto-merge
-        run: gh pr merge --auto --squash --delete-branch ${{ github.event.pull_request.number }}
+        # 显式指定仓库，避免 runner 未 checkout 时 gh 调用 git 失败
+        run: gh pr merge --auto --squash --delete-branch -R "${{ github.repository }}" ${{ github.event.pull_request.number }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -29,6 +30,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Cancel auto-merge
-        run: gh pr merge --cancel-auto-merge ${{ github.event.pull_request.number }}
+        # 同上，显式指定仓库
+        run: gh pr merge --cancel-auto-merge -R "${{ github.repository }}" ${{ github.event.pull_request.number }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
