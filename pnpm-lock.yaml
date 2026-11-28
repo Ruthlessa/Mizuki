@@ -32,7 +32,7 @@ importers:
         version: 3.7.6
       '@astrojs/svelte':
         specifier: 8.1.2
-        version: 8.1.2(@types/node@26.6.6)(astro@7.4.13(@astrojs/markdown-remark@7.3.10)(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))(terser@5.47.1)(tsx@4.23.15)(typescript@5.9.3)(yaml@2.9.1)
+        version: 8.1.2(@types/node@26.6.6)(astro@7.4.13(@astrojs/markdown-remark@7.3.10)(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(svelte@5.58.0(@typescript-eslint/types@8.72.1))(terser@5.47.1)(tsx@4.23.15)(typescript@5.9.3)(yaml@2.9.1)
       '@expressive-code/core':
         specifier: ^0.44.4
         version: 0.44.4
@@ -52,8 +52,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@iconify/svelte':
-        specifier: ^5.2.3
-        version: 5.2.3(svelte@5.58.0(@typescript-eslint/types@8.72.1))
+        specifier: ^5.2.4
+        version: 5.2.4(svelte@5.58.0(@typescript-eslint/types@8.72.1))
       '@swup/astro':
         specifier: ^1.8.0
         version: 1.8.0(rolldown@1.3.3)
@@ -61,7 +61,7 @@ importers:
         specifier: ^0.5.20
         version: 0.5.20(tailwindcss@4.3.5)
       '@tailwindcss/vite':
-        specifier: ^4.3.5
+        specifier: ^4.3.1
         version: 4.3.5(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))
       astro:
         specifier: 7.4.13
@@ -239,8 +239,8 @@ importers:
         specifier: ^12.1.1
         version: 12.1.1(eslint@10.13.0(jiti@2.7.0))
       eslint-plugin-svelte:
-        specifier: ^3.23.1
-        version: 3.23.1(eslint@10.13.0(jiti@2.7.0))(svelte@5.58.0(@typescript-eslint/types@8.72.1))
+        specifier: ^3.24.1
+        version: 3.24.1(eslint@10.13.0(jiti@2.7.0))(svelte@5.58.0(@typescript-eslint/types@8.72.1))
       fontmin:
         specifier: ^1.1.1
         version: 1.1.1
@@ -1151,10 +1151,6 @@ packages:
     resolution: {integrity: sha512-miLzcPaPApfChfqxxDw7nsTA8hlU4M9GZnL3UVdaxgyRzewiYaI0lsmn72SOARHgVDlVSagTTh2zWt4OcxYmmg==}
     engines: {node: '>=14'}
 
-  '@ctrl/tinycolor@4.3.1':
-    resolution: {integrity: sha512-miLzcPaPApfChfqxxDw7nsTA8hlU4M9GZnL3UVdaxgyRzewiYaI0lsmn72SOARHgVDlVSagTTh2zWt4OcxYmmg==}
-    engines: {node: '>=14'}
-
   '@cyberalien/svg-utils@1.2.21':
     resolution: {integrity: sha512-exLnXg7+DfTRHD6Qm0SbWLXAICO0L4SdYevvY3irn3bU6zJ+WvIS6ogomE3T7EXE3krJjCpUKmkiRq4Mp/HoTw==}
 
@@ -1567,11 +1563,8 @@ packages:
   '@expressive-code/core@0.44.4':
     resolution: {integrity: sha512-dkn3fyIZeHaqQCnpX5ESSR7eI9FMeLFiKDCzFliFy2SPog6sf9NFmiO9wzvEMfgmL8GMWK6P25l6JYLP2wRoLA==}
 
-  '@expressive-code/core@0.44.4':
-    resolution: {integrity: sha512-dkn3fyIZeHaqQCnpX5ESSR7eI9FMeLFiKDCzFliFy2SPog6sf9NFmiO9wzvEMfgmL8GMWK6P25l6JYLP2wRoLA==}
-
-  '@expressive-code/plugin-collapsible-sections@0.44.3':
-    resolution: {integrity: sha512-dC7DvI67k9WV1DVT5Vp1TVbrs8FPb7drwkA6D2X1r2Uty3MM4asJh0/YTEWBjdmk6jt1ZuHTBni7d+xTt7ICZg==}
+  '@expressive-code/plugin-collapsible-sections@0.44.4':
+    resolution: {integrity: sha512-j13t8fd+qmV5QjhWvYpO7AlrfHQSoLZBcOwLPAU8lkOGZRQPTSN3bBXjS9FSqecAskl1hjZJgMQ3x119oQLSQA==}
 
   '@expressive-code/plugin-frames@0.44.4':
     resolution: {integrity: sha512-wlfwIl62MlPiE6qj1HuqMfpDF96RyAn2YxaD9qct5d+CjmH8G3j819wPJ23NgWtEqSVIJKdZVeN8OcRHafUiyw==}
@@ -4532,12 +4525,12 @@ packages:
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
-    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+    deprecated: Glob versions prior to v9 are no longer supported
 
   glob@8.1.0:
     resolution: {integrity: sha512-r8hpEjiQEYlF2QU0df3dS+nxxSIreXQS1qRhMJM0Q5NDdR386C7jb7Hwwod8Fgiuex+k0GFjgft18yvxm5XoCQ==}
     engines: {node: '>=12'}
-    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+    deprecated: Glob versions prior to v9 are no longer supported
 
   globals@16.5.0:
     resolution: {integrity: sha512-c/c15i26VrJ4IRt5Z89DnIzCGDn9EcebibhAOjw5ibqEHsE1wLUgkPn9RDmNcUKyU87GeaL633nyJ+pplFR2ZQ==}
@@ -4666,9 +4659,6 @@ packages:
 
   hast-util-to-estree@3.1.3:
     resolution: {integrity: sha512-48+B/rJWAp0jamNbAAf9M7Uf//UVqAoMmgXhBdxTDJLGKY+LRnZ99qcG+Qjl5HfMpYNzS5v4EAwVEF34LeAj7w==}
-
-  hast-util-to-html@9.0.6:
-    resolution: {integrity: sha512-1SZUxCN3TtJAE7e2BQN2MBHsoZ1gnmi9GoCP5Di59CSWptIezSAW09yDZyVbanb78V9eCwrKqdQsjtfVTxYHWA==}
 
   hast-util-to-html@9.0.7:
     resolution: {integrity: sha512-HYNDA3qdnzUPitY/LcQm1nWs8z0cWFNH1Nz09jdI/tXifAqF7h3+jrLl4S/b9Mi4VSjn0Dsn54ctuTV6zhBthA==}
@@ -7291,9 +7281,9 @@ packages:
       svelte:
         optional: true
 
-  svelte-eslint-parser@1.10.1:
-    resolution: {integrity: sha512-owYBhrNRp/m+hDaQCH0S683kc0TMFy2bB+qvsMQQZRsjSFD9xp/3FYgI8FZoOKA3xk62gwkUj1HpVek0p6WgNw==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0, pnpm: 10.34.6}
+  svelte-eslint-parser@1.13.0:
+    resolution: {integrity: sha512-ddSCCAsa+47Z4zp72x8gN2t/efBS5YJo4rbXvg6hqjIwGMyXCtShqILKF6WWXHtuPk2sHj8wWIJYie1eRb/5og==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0, pnpm: 12.23.0}
     peerDependencies:
       svelte: ^3.37.0 || ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
@@ -8356,12 +8346,12 @@ snapshots:
       sitemap: 10.0.0
       zod: 4.6.7
 
-  '@astrojs/svelte@8.1.2(@types/node@26.6.6)(astro@7.4.13(@astrojs/markdown-remark@7.3.10)(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))(terser@5.47.1)(tsx@4.23.15)(typescript@5.9.3)(yaml@2.9.1)':
+  '@astrojs/svelte@8.1.2(@types/node@26.6.6)(astro@7.4.13(@astrojs/markdown-remark@7.3.10)(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(svelte@5.58.0(@typescript-eslint/types@8.72.1))(terser@5.47.1)(tsx@4.23.15)(typescript@5.9.3)(yaml@2.9.1)':
     dependencies:
-      '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.58.0(@typescript-eslint/types@8.72.1))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))
       astro: 7.4.13(@astrojs/markdown-remark@7.3.10)(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1)
-      svelte: 5.57.3(@typescript-eslint/types@8.72.1)
-      svelte2tsx: 0.7.56(svelte@5.57.3(@typescript-eslint/types@8.72.1))(typescript@5.9.3)
+      svelte: 5.58.0(@typescript-eslint/types@8.72.1)
+      svelte2tsx: 0.7.56(svelte@5.58.0(@typescript-eslint/types@8.72.1))(typescript@5.9.3)
       typescript: 5.9.3
       vite: 7.3.3(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1)
       vitefu: 1.1.3(vite@7.3.3(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))
@@ -9284,8 +9274,6 @@ snapshots:
 
   '@ctrl/tinycolor@4.3.1': {}
 
-  '@ctrl/tinycolor@4.3.1': {}
-
   '@cyberalien/svg-utils@1.2.21':
     dependencies:
       '@iconify/types': 2.0.0
@@ -9565,19 +9553,7 @@ snapshots:
       unist-util-visit: 5.2.0
       unist-util-visit-parents: 6.1.0
 
-  '@expressive-code/core@0.44.4':
-    dependencies:
-      '@ctrl/tinycolor': 4.3.1
-      hast-util-select: 6.0.4
-      hast-util-to-html: 9.0.7
-      hast-util-to-text: 4.0.3
-      hastscript: 9.0.1
-      postcss: 8.5.33
-      postcss-nested: 7.0.2(postcss@8.5.33)
-      unist-util-visit: 5.2.0
-      unist-util-visit-parents: 6.1.0
-
-  '@expressive-code/plugin-collapsible-sections@0.44.3':
+  '@expressive-code/plugin-collapsible-sections@0.44.4':
     dependencies:
       '@expressive-code/core': 0.44.4
 
@@ -9672,7 +9648,7 @@ snapshots:
     dependencies:
       '@iconify/types': 2.0.0
 
-  '@iconify/svelte@5.2.3(svelte@5.58.0(@typescript-eslint/types@8.72.1))':
+  '@iconify/svelte@5.2.4(svelte@5.58.0(@typescript-eslint/types@8.72.1))':
     dependencies:
       '@iconify/types': 2.0.0
       svelte: 5.58.0(@typescript-eslint/types@8.72.1)
@@ -10379,7 +10355,7 @@ snapshots:
       obug: 2.2.1
       svelte: 5.58.0(@typescript-eslint/types@8.72.1)
       vite: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1)
-      vitefu: 1.1.3(vite@7.3.3(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))
+      vitefu: 1.1.4(vite@7.3.3(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))
 
   '@swup/a11y-plugin@5.1.0(swup@4.9.0)':
     dependencies:
@@ -12309,7 +12285,7 @@ snapshots:
     dependencies:
       eslint: 10.13.0(jiti@2.7.0)
 
-  eslint-plugin-svelte@3.23.1(eslint@10.13.0(jiti@2.7.0))(svelte@5.58.0(@typescript-eslint/types@8.72.1)):
+  eslint-plugin-svelte@3.24.1(eslint@10.13.0(jiti@2.7.0))(svelte@5.58.0(@typescript-eslint/types@8.72.1)):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.13.0(jiti@2.7.0))
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -12317,11 +12293,11 @@ snapshots:
       esutils: 2.0.3
       globals: 16.5.0
       known-css-properties: 0.37.0
-      postcss: 8.5.32
-      postcss-load-config: 3.1.4(postcss@8.5.32)
-      postcss-safe-parser: 7.0.1(postcss@8.5.32)
-      semver: 7.8.5
-      svelte-eslint-parser: 1.10.0(svelte@5.58.0(@typescript-eslint/types@8.72.1))
+      postcss: 8.5.33
+      postcss-load-config: 3.1.4(postcss@8.5.33)
+      postcss-safe-parser: 7.1.0(postcss@8.5.33)
+      semver: 7.8.6
+      svelte-eslint-parser: 1.13.0(svelte@5.58.0(@typescript-eslint/types@8.72.1))
     optionalDependencies:
       svelte: 5.58.0(@typescript-eslint/types@8.72.1)
     transitivePeerDependencies:
@@ -13068,20 +13044,6 @@ snapshots:
       zwitch: 2.0.4
     transitivePeerDependencies:
       - supports-color
-
-  hast-util-to-html@9.0.6:
-    dependencies:
-      '@types/hast': 3.0.5
-      '@types/unist': 3.0.3
-      ccount: 2.0.1
-      comma-separated-tokens: 2.0.3
-      hast-util-whitespace: 3.0.0
-      html-void-elements: 3.0.0
-      mdast-util-to-hast: 13.2.2
-      property-information: 7.2.0
-      space-separated-tokens: 2.0.2
-      stringify-entities: 4.0.4
-      zwitch: 2.0.4
 
   hast-util-to-html@9.0.7:
     dependencies:
@@ -15151,11 +15113,6 @@ snapshots:
       postcss: 8.5.33
       postcss-selector-parser: 7.2.1
 
-  postcss-nested@7.0.2(postcss@8.5.33):
-    dependencies:
-      postcss: 8.5.33
-      postcss-selector-parser: 7.1.7
-
   postcss-nesting@13.0.2(postcss@8.5.33):
     dependencies:
       '@csstools/selector-resolve-nested': 3.1.0(postcss-selector-parser@7.1.1)
@@ -16465,6 +16422,18 @@ snapshots:
     optionalDependencies:
       svelte: 5.58.0(@typescript-eslint/types@8.72.1)
 
+  svelte-eslint-parser@1.13.0(svelte@5.58.0(@typescript-eslint/types@8.72.1)):
+    dependencies:
+      eslint-scope: 8.4.0
+      eslint-visitor-keys: 4.2.1
+      espree: 10.4.0
+      postcss: 8.5.33
+      postcss-scss: 4.0.9(postcss@8.5.33)
+      postcss-selector-parser: 7.2.1
+      semver: 7.8.6
+    optionalDependencies:
+      svelte: 5.58.0(@typescript-eslint/types@8.72.1)
+
   svelte2tsx@0.7.56(svelte@5.58.0(@typescript-eslint/types@8.72.1))(typescript@5.9.3):
     dependencies:
       dedent-js: 1.0.1
@@ -17053,6 +17022,10 @@ snapshots:
       yaml: 2.9.1
 
   vitefu@1.1.3(vite@7.3.3(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1)):
+    optionalDependencies:
+      vite: 7.3.3(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1)
+
+  vitefu@1.1.4(vite@7.3.3(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1)):
     optionalDependencies:
       vite: 7.3.3(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(stylus@0.64.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1)
 
