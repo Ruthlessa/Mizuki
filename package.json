@@ -120,7 +120,7 @@
 		"prettier-plugin-svelte": "^3.5.0",
 		"svelte-eslint-parser": "^1.10.0",
 		"tsx": "^4.23.15",
-		"typescript-eslint": "^8.72.1"
+		"typescript-eslint": "^8.75.0"
 	},
 	"engines": {
 		"node": ">=24.12.0"
