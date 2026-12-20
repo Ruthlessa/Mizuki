@@ -74,7 +74,7 @@
 		"remark-directive-rehype": "^0.4.2",
 		"remark-math": "^6.0.0",
 		"remark-sectionize": "^2.1.0",
-		"sanitize-html": "^2.18.2",
+		"sanitize-html": "^2.19.0",
 		"satori": "^0.64.3",
 		"sharp": "^0.35.6",
 		"stylus": "^0.64.0",
