@@ -173,6 +173,12 @@ Deploy your blog to any static hosting platform:
 Before deployment, update `siteURL` in `src/config.ts`.
 **It is not recommended** to commit the `.env` file to Git. The `.env` file should only be used for local debugging or building. For cloud platform deployment, it is recommended to configure through the platform's `Environment Variables` settings.
 
+### Asset Loading
+
+- Icons are loaded through the local `iconify-icon` package, with registered offline Iconify collections used first.
+- Built-in fonts are stored in `public/assets/font/`; font styles use the available TTF files and `font-display: swap` to avoid blocking initial text rendering.
+- Production builds can generate compressed fonts with `pnpm compress-fonts`; see `docs/OPTIMIZATION_GUIDE.md` for details.
+
 ## 📝 Post Frontmatter Format
 
 ```yaml

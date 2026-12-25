@@ -40,22 +40,21 @@ preloadCondition: (linkEl) => {
 ### 2. **关键资源预加载优化** (`HeadTags.astro`)
 
 #### 改进内容：
-- ✅ 预加载关键字体文件
+- ✅ 优先加载仓库中实际存在的字体文件，避免无效的 WOFF2 请求
 - ✅ 预连接第三方 API
 - ✅ DNS 预查询
-- ✅ 预加载关键脚本
+- ✅ 本地注册 Iconify 运行时，减少首屏 CDN 脚本等待
 
 #### 关键标签：
 ```html
-<!-- 预加载字体 -->
-<link rel="preload" href="/assets/font/ZenMaruGothic-Medium.ttf" as="font">
-
 <!-- 预连接 API -->
 <link rel="preconnect" href="https://api.iconify.design">
 
 <!-- DNS 预查询 -->
 <link rel="dns-prefetch" href="https://api.iconify.design">
 ```
+
+字体通过 `/assets/font/*.ttf` 提供，并使用 `font-display: swap` 降低字体加载对首屏渲染的影响。生产构建仍可按 `scripts/compress-fonts.js` 的流程生成压缩字体。
 
 **性能提升**: 减少约 100-200ms 的资源加载时间
 

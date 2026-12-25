@@ -174,6 +174,12 @@
 部署前，请更新 `src/config.ts` 中的 `siteURL`。
 **不建议** 将 `.env` 文件提交到 Git。`.env` 文件应仅用于本地调试或构建。对于云平台部署，建议通过平台的 `环境变量` 设置进行配置。
 
+### 资源加载说明
+
+- 页面通过本地的 `iconify-icon` 包加载图标组件，并优先使用已注册的本地 Iconify 图标集合。
+- 内置字体位于 `public/assets/font/`；字体样式使用可用的 TTF 文件，并通过 `font-display: swap` 避免阻塞首屏文字渲染。
+- 生产构建可通过 `pnpm compress-fonts` 生成压缩字体，具体流程见 `docs/OPTIMIZATION_GUIDE.md`。
+
 ## 📝 帖子前置元数据格式
 
 ```yaml
