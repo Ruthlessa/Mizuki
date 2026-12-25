@@ -2,36 +2,68 @@ name: PR Automation
 
 on:
   pull_request:
-    types: [opened]
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: pr-labels-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 jobs:
   automate-pr:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
-      contents: read
     steps:
-      - name: Add labels based on files changed
+      - name: Synchronize labels with changed files
         uses: actions/github-script@v7
         with:
           script: |
-            const { data: files } = await github.rest.pulls.listFiles({
+            const files = await github.paginate(github.rest.pulls.listFiles, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               pull_number: context.issue.number,
             });
+            const { data: pullRequest } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+            });
+            const managedLabels = new Set([
+              'documentation',
+              'code',
+              'styling',
+              'ci/cd',
+              'dependencies',
+            ]);
+            const currentLabels = pullRequest.labels.map((label) => label.name);
             const labels = new Set();
             for (const f of files) {
               const n = f.filename;
               if (n.includes('README') || n.endsWith('.md')) labels.add('documentation');
               if (n.startsWith('src/') && (n.endsWith('.ts') || n.endsWith('.astro') || n.endsWith('.svelte'))) labels.add('code');
               if (n.endsWith('.css') || n.includes('tailwind') || n.includes('styles')) labels.add('styling');
-              if (n.includes('.github/workflows')) labels.add('ci/cd');
+              if (n.startsWith('.github/workflows/') || n === '.github/dependabot.yml') labels.add('ci/cd');
               if (n.includes('package.json') || n.includes('pnpm-lock')) labels.add('dependencies');
             }
-            if (labels.size) {
+            const labelsToRemove = [...managedLabels].filter(
+              (label) => currentLabels.includes(label) && !labels.has(label),
+            );
+            for (const name of labelsToRemove) {
+              await github.rest.issues.removeLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                name,
+              });
+            }
+            const labelsToAdd = [...labels].filter(
+              (label) => !currentLabels.includes(label),
+            );
+            if (labelsToAdd.length > 0) {
               await github.rest.issues.addLabels({
-                owner: context.repo.owner, repo: context.repo.repo,
-                issue_number: context.issue.number, labels: [...labels],
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: labelsToAdd,
               });
             }
