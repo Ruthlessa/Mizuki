@@ -120,7 +120,12 @@ console.log("\n内容同步完成\n");
 
 // 递归复制函数
 function copyRecursive(src, dest) {
-	if (fs.statSync(src).isDirectory()) {
+	const stats = fs.lstatSync(src);
+	if (stats.isSymbolicLink()) {
+		console.warn(`跳过源符号链接：${src}`);
+		return;
+	}
+	if (stats.isDirectory()) {
 		if (!fs.existsSync(dest)) {
 			fs.mkdirSync(dest, { recursive: true });
 		}
