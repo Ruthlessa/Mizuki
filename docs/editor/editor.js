@@ -615,7 +615,7 @@ function updatePreview() {
     const end = content.indexOf('---', 3);
     if (end !== -1) {content = content.substring(end + 3).trim();}
   }
-  if (!window.DOMPurify?.isSupported) {
+  if (!window.DOMPurify || !window.DOMPurify.isSupported) {
     preview.textContent = content;
     return;
   }
@@ -631,7 +631,31 @@ function updatePreview() {
   } catch(e) {
     html = marked.parse(content);
   }
-  preview.innerHTML = window.DOMPurify.sanitize(html);
+  const fragment = DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    ADD_TAGS: ['iframe'],
+    ADD_ATTR: ['allowfullscreen'],
+    FORBID_TAGS: ['style', 'template'],
+    FORBID_ATTR: ['srcdoc', 'style'],
+    RETURN_DOM_FRAGMENT: true
+  });
+  // Keep the built-in video embeds in a sandbox with an opaque origin.
+  for (const frame of fragment.querySelectorAll('iframe')) {
+    try {
+      const src = new URL(frame.getAttribute('src') || '', 'https://invalid.invalid/');
+      if ((src.origin === 'https://www.youtube.com' && src.pathname.startsWith('/embed/')) ||
+          (src.origin === 'https://player.bilibili.com' && src.pathname === '/player.html')) {
+        frame.setAttribute('sandbox', 'allow-scripts');
+        frame.setAttribute('src', src.href);
+        continue;
+      }
+    } catch {
+      // Invalid URLs are removed along with unsupported providers.
+    }
+    frame.remove();
+  }
+  preview.textContent = '';
+  preview.appendChild(fragment);
 }
 
 let previewTimer;
