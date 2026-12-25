@@ -13,12 +13,15 @@ const sortedPostsList = await getSortedPostsList();
 
 const showCategoryBar = siteConfig.postListLayout.categoryBar?.enable ?? false;
 
-// 归档面板要求 category 为 undefined 而非 null，这里统一做一次转换
+// 客户端归档面板仅接收展示和筛选所需的公开字段，避免序列化篇章密码等数据。
 const posts = sortedPostsList.map((post) => ({
-	...post,
+	id: post.id,
+	url: post.url,
 	data: {
-		...post.data,
-		category: post.data.category === null ? undefined : post.data.category,
+		title: post.data.title,
+		tags: post.data.tags,
+		category: post.data.category ?? undefined,
+		published: post.data.published,
 	},
 }));
 ---
