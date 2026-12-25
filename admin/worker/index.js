@@ -260,13 +260,6 @@ async function handleRequest(request, env) {
     return jsonResponse({ status: 'ok', timestamp: new Date().toISOString() }, 200, request, env);
   }
 
-  // 解析 token
-  const authHeader = request.headers.get('Authorization');
-  let user = null;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    user = await verifyToken(authHeader.slice(7), env);
-  }
-
   // 路由匹配
   try {
     // 登录（加速率限制）
@@ -332,15 +325,22 @@ async function handleRequest(request, env) {
       return jsonResponse({ success: true, message: '注册成功' }, 201, request, env);
     }
 
-    // 需要认证的路由
+    // 需要认证的路由：从数据库读取当前账户和角色
+    const authHeader = request.headers.get('Authorization');
+    const identity = authHeader?.startsWith('Bearer ')
+      ? await verifyToken(authHeader.slice(7), env)
+      : null;
+    const user = identity ? (await queryDB(env.DB,
+      "SELECT id, username, email, role, status, created_at FROM users WHERE id = ? AND status = 'active'",
+      [identity.id]
+    )).results[0] : null;
     if (!user) {
       return jsonResponse({ success: false, message: '未认证' }, 401, request, env);
     }
 
     // 获取用户资料（已登录用户均可访问自己的）
     if (path === '/auth/profile' && method === 'GET') {
-      const results = await queryDB(env.DB, 'SELECT id, username, email, role, status, created_at FROM users WHERE id = ?', [user.id]);
-      return jsonResponse({ success: true, data: results.results[0] }, 200, request, env);
+      return jsonResponse({ success: true, data: user }, 200, request, env);
     }
 
     // 获取所有用户  admin,editor
