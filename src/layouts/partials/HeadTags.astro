@@ -123,7 +123,7 @@ const favicons: Favicon[] =
 		}
 		if (typeof Promise.prototype.finally !== "function") {
 			Promise.prototype.finally = function (onFinally) {
-				var handler =
+				const handler =
 					typeof onFinally === "function"
 						? onFinally
 						: function () {};
@@ -158,14 +158,14 @@ const favicons: Favicon[] =
 		}
 		if (typeof String.prototype.matchAll !== "function") {
 			String.prototype.matchAll = function (regexp) {
-				var source = regexp.source;
-				var flags =
+				const source = regexp.source;
+				const flags =
 					regexp.flags.indexOf("g") === -1
 						? regexp.flags + "g"
 						: regexp.flags;
-				var re = new RegExp(source, flags);
-				var result = [];
-				var match;
+				const re = new RegExp(source, flags);
+				const result = [];
+				let match;
 				while ((match = re.exec(this)) !== null) {
 					result.push(match);
 					if (match[0] === "") re.lastIndex += 1;
