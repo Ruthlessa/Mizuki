@@ -11,8 +11,9 @@ concurrency:
 jobs:
   auto-merge:
     if: >-
-      github.actor == 'dependabot[bot]' &&
-      contains(github.event.pull_request.labels.*.name, 'automerge')
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.action == 'labeled' &&
+      github.event.label.name == 'automerge'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -32,8 +33,9 @@ jobs:
 
   cancel-auto-merge:
     if: >-
-      github.actor == 'dependabot[bot]' &&
-      !contains(github.event.pull_request.labels.*.name, 'automerge')
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.action == 'unlabeled' &&
+      github.event.label.name == 'automerge'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
