@@ -615,8 +615,13 @@ function updatePreview() {
     const end = content.indexOf('---', 3);
     if (end !== -1) {content = content.substring(end + 3).trim();}
   }
+  if (!window.DOMPurify || !window.DOMPurify.isSupported) {
+    preview.textContent = content;
+    return;
+  }
+  let html;
   try {
-    preview.innerHTML = marked.parse(content, {
+    html = marked.parse(content, {
       gfm: true, breaks: true,
       highlight: (code, lang) => {
         if (lang && hljs.getLanguage(lang)) {return hljs.highlight(code, { language: lang }).value;}
@@ -624,8 +629,33 @@ function updatePreview() {
       }
     });
   } catch(e) {
-    preview.innerHTML = marked.parse(content);
+    html = marked.parse(content);
   }
+  const fragment = DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    ADD_TAGS: ['iframe'],
+    ADD_ATTR: ['allowfullscreen'],
+    FORBID_TAGS: ['style', 'template'],
+    FORBID_ATTR: ['srcdoc', 'style'],
+    RETURN_DOM_FRAGMENT: true
+  });
+  // Keep the built-in video embeds in a sandbox with an opaque origin.
+  for (const frame of fragment.querySelectorAll('iframe')) {
+    try {
+      const src = new URL(frame.getAttribute('src') || '', 'https://invalid.invalid/');
+      if ((src.origin === 'https://www.youtube.com' && src.pathname.startsWith('/embed/')) ||
+          (src.origin === 'https://player.bilibili.com' && src.pathname === '/player.html')) {
+        frame.setAttribute('sandbox', 'allow-scripts');
+        frame.setAttribute('src', src.href);
+        continue;
+      }
+    } catch {
+      // Invalid URLs are removed along with unsupported providers.
+    }
+    frame.remove();
+  }
+  preview.textContent = '';
+  preview.appendChild(fragment);
 }
 
 let previewTimer;
@@ -754,9 +784,9 @@ function readFile(file) {
   reader.onload = e => {
     let content = e.target.result;
     if (file.name.endsWith('.html')) {
-      const tmp = document.createElement('div');
+      const tmp = document.createElement('template');
       tmp.innerHTML = content;
-      content = tmp.textContent || tmp.innerText;
+      content = tmp.content.textContent;
     }
     editor.value = content;
     updatePreview();
