@@ -4,6 +4,10 @@ on:
   pull_request:
     types: [labeled, unlabeled]
 
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 jobs:
   auto-merge:
     if: >-
@@ -15,10 +19,16 @@ jobs:
       pull-requests: write
     steps:
       - name: Enable auto-merge
-        # 显式指定仓库，避免 runner 未 checkout 时 gh 调用 git 失败
-        run: gh pr merge --auto --squash --delete-branch -R "${{ github.repository }}" ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [[ "$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')" == "true" ]]; then
+            echo "Auto-merge is already enabled for PR #$PR_NUMBER."
+            exit 0
+          fi
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --auto --squash --delete-branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
 
   cancel-auto-merge:
     if: >-
@@ -26,11 +36,16 @@ jobs:
       !contains(github.event.pull_request.labels.*.name, 'automerge')
     runs-on: ubuntu-latest
     permissions:
-      contents: write
       pull-requests: write
     steps:
       - name: Cancel auto-merge
-        # 同上，显式指定仓库
-        run: gh pr merge --cancel-auto-merge -R "${{ github.repository }}" ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [[ "$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')" != "true" ]]; then
+            echo "Auto-merge is not enabled for PR #$PR_NUMBER."
+            exit 0
+          fi
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --cancel-auto-merge
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
