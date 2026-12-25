@@ -209,6 +209,7 @@ if (siteConfig.font) {
 
 		<!-- 首屏图标本地化：避免每个图标集单独请求 Iconify CDN -->
 		<script>
+			import "iconify-icon";
 			import { registerOfflineIcons } from "../utils/iconify-offline";
 
 			registerOfflineIcons();
