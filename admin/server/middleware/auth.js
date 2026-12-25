@@ -1,7 +1,10 @@
 const jwt = require('jsonwebtoken');
 const config = require('../config');
+const { getPool } = require('../models/database');
 
-const authMiddleware = (req, res, next) => {
+// 认证中间件：令牌只用于确认身份，权限与状态一律以数据库当前记录为准，
+// 避免用户被禁用、删除或降级后旧令牌在有效期内继续拥有原权限。
+const authMiddleware = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
@@ -15,16 +18,48 @@ const authMiddleware = (req, res, next) => {
 
   const token = parts[1];
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, config.jwtSecret, { algorithms: config.jwtAlgorithms });
-    req.user = decoded;
-    next();
+    decoded = jwt.verify(token, config.jwtSecret, { algorithms: config.jwtAlgorithms });
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ success: false, message: '令牌已过期' });
     }
     return res.status(401).json({ success: false, message: '令牌验证失败' });
   }
+
+  if (!decoded || decoded.id === undefined || decoded.id === null) {
+    return res.status(401).json({ success: false, message: '令牌验证失败' });
+  }
+
+  let users;
+  try {
+    const pool = getPool();
+    [users] = await pool.query(
+      'SELECT id, username, role, status FROM users WHERE id = ?',
+      [decoded.id],
+    );
+  } catch (error) {
+    return res.status(500).json({ success: false, message: '服务器错误' });
+  }
+
+  const currentUser = users[0];
+  // 用户已被删除
+  if (!currentUser) {
+    return res.status(401).json({ success: false, message: '用户不存在或已被删除' });
+  }
+  // 用户已被禁用
+  if (currentUser.status !== 'active') {
+    return res.status(403).json({ success: false, message: '账户已被禁用' });
+  }
+
+  // 使用数据库中的最新角色，而非令牌签发时的旧角色
+  req.user = {
+    id: currentUser.id,
+    username: currentUser.username,
+    role: currentUser.role,
+  };
+  next();
 };
 
 const roleMiddleware = (...allowedRoles) => {
@@ -93,8 +128,6 @@ const logMiddleware = (req, res, next) => {
   };
   next();
 };
-
-const { getPool } = require('../models/database');
 
 const logAction = async (userId, action, targetType, details, ipAddress, userAgent) => {
   try {
