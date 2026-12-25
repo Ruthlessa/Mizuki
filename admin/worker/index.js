@@ -260,13 +260,6 @@ async function handleRequest(request, env) {
     return jsonResponse({ status: 'ok', timestamp: new Date().toISOString() }, 200, request, env);
   }
 
-  // 解析 token
-  const authHeader = request.headers.get('Authorization');
-  let user = null;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    user = await verifyToken(authHeader.slice(7), env);
-  }
-
   // 路由匹配
   try {
     // 登录（加速率限制）
@@ -332,15 +325,39 @@ async function handleRequest(request, env) {
       return jsonResponse({ success: true, message: '注册成功' }, 201, request, env);
     }
 
-    // 需要认证的路由
+    // 需要认证的路由：从数据库读取当前账户和角色
+    const authHeader = request.headers.get('Authorization');
+    const identity = authHeader?.startsWith('Bearer ')
+      ? await verifyToken(authHeader.slice(7), env)
+      : null;
+    const user = identity ? (await queryDB(env.DB,
+      "SELECT id, username, email, role, status, created_at FROM users WHERE id = ? AND status = 'active'",
+      [identity.id]
+    )).results[0] : null;
     if (!user) {
       return jsonResponse({ success: false, message: '未认证' }, 401, request, env);
     }
 
+    async function auditedMutation(action, targetType, sql, params, targetId = null) {
+      // D1 批处理保证数据变更与审计日志一起提交；未匹配任何行时不记录成功。
+      // 保留操作者 ID，即使该账户日后删除也可追溯；不记录请求体。
+      const db = env.DB;
+      const [result] = await db.batch([
+        db.prepare(sql).bind(...params),
+        db.prepare(`
+          INSERT INTO logs (user_id, action, target_type, target_id, details, ip_address, user_agent)
+          SELECT (SELECT id FROM users WHERE id = ?), ?, ?, COALESCE(?, last_insert_rowid()), ?, ?, ?
+          WHERE changes() > 0
+        `).bind(user.id, action, targetType, targetId,
+          JSON.stringify({ actorId: user.id, outcome: 'success' }),
+          clientIp, request.headers.get('User-Agent') || ''),
+      ]);
+      return result;
+    }
+
     // 获取用户资料（已登录用户均可访问自己的）
     if (path === '/auth/profile' && method === 'GET') {
-      const results = await queryDB(env.DB, 'SELECT id, username, email, role, status, created_at FROM users WHERE id = ?', [user.id]);
-      return jsonResponse({ success: true, data: results.results[0] }, 200, request, env);
+      return jsonResponse({ success: true, data: user }, 200, request, env);
     }
 
     // 获取所有用户  admin,editor
@@ -376,7 +393,7 @@ async function handleRequest(request, env) {
       }
       const allowedRole = ['admin', 'editor', 'viewer'].includes(role) ? role : 'viewer';
       const passwordHash = await hashPassword(password);
-      const r = await queryDB(env.DB,
+      const r = await auditedMutation('CREATE_USER', 'user',
         'INSERT INTO users (username, password, email, role) VALUES (?, ?, ?, ?)',
         [username, passwordHash, email || '', allowedRole]
       );
@@ -395,7 +412,7 @@ async function handleRequest(request, env) {
       if (status !== undefined && ['active', 'inactive'].includes(status)) { updates.push('status = ?'); values.push(status); }
       if (updates.length === 0) return jsonResponse({ success: false, message: '没有需要更新的字段' }, 400, request, env);
       values.push(id);
-      await queryDB(env.DB, `UPDATE users SET ${updates.join(', ')} WHERE id = ?`, values);
+      await auditedMutation('UPDATE_USER', 'user', `UPDATE users SET ${updates.join(', ')} WHERE id = ?`, values, id);
       return jsonResponse({ success: true, message: '用户更新成功' }, 200, request, env);
     }
 
@@ -405,7 +422,7 @@ async function handleRequest(request, env) {
       if (err) return roleResponse(err, request, env);
       const id = parseInt(userMatch[1], 10);
       if (id === user.id) return jsonResponse({ success: false, message: '不能删除当前登录用户' }, 400, request, env);
-      const result = await queryDB(env.DB, 'DELETE FROM users WHERE id = ?', [id]);
+      const result = await auditedMutation('DELETE_USER', 'user', 'DELETE FROM users WHERE id = ?', [id], id);
       if ((result.meta?.changes || 0) === 0) return jsonResponse({ success: false, message: '用户不存在' }, 404, request, env);
       return jsonResponse({ success: true, message: '用户删除成功' }, 200, request, env);
     }
@@ -435,7 +452,7 @@ async function handleRequest(request, env) {
       if (err) return roleResponse(err, request, env);
       const { title, content, slug, category, tags, status } = await request.json();
       if (!title) return jsonResponse({ success: false, message: '标题不能为空' }, 400, request, env);
-      await queryDB(env.DB,
+      await auditedMutation('CREATE_POST', 'post',
         'INSERT INTO posts (title, content, slug, category, tags, status, author_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
         [title, content || '', slug || '', category || '', JSON.stringify(tags || []), status || 'draft', user.id]
       );
@@ -460,9 +477,9 @@ async function handleRequest(request, env) {
       if (err) return roleResponse(err, request, env);
       const id = postMatch[1];
       const { title, content, status } = await request.json();
-      await queryDB(env.DB,
+      await auditedMutation('UPDATE_POST', 'post',
         'UPDATE posts SET title = ?, content = ?, status = ? WHERE id = ?',
-        [title, content, status, id]
+        [title, content, status, id], id
       );
       return jsonResponse({ success: true, message: '文章更新成功' }, 200, request, env);
     }
@@ -472,7 +489,7 @@ async function handleRequest(request, env) {
       const err = requireRole(user, ['admin']);
       if (err) return roleResponse(err, request, env);
       const id = postMatch[1];
-      await queryDB(env.DB, 'DELETE FROM posts WHERE id = ?', [id]);
+      await auditedMutation('DELETE_POST', 'post', 'DELETE FROM posts WHERE id = ?', [id], id);
       return jsonResponse({ success: true, message: '文章删除成功' }, 200, request, env);
     }
 
@@ -493,7 +510,7 @@ async function handleRequest(request, env) {
       if (err) return roleResponse(err, request, env);
       const id = commentMatch[1];
       const { status } = await request.json();
-      await queryDB(env.DB, 'UPDATE comments SET status = ? WHERE id = ?', [status, id]);
+      await auditedMutation('UPDATE_COMMENT', 'comment', 'UPDATE comments SET status = ? WHERE id = ?', [status, id], id);
       return jsonResponse({ success: true, message: '评论状态更新成功' }, 200, request, env);
     }
 
@@ -502,7 +519,7 @@ async function handleRequest(request, env) {
       const err = requireRole(user, ['admin']);
       if (err) return roleResponse(err, request, env);
       const id = commentMatch[1];
-      await queryDB(env.DB, 'DELETE FROM comments WHERE id = ?', [id]);
+      await auditedMutation('DELETE_COMMENT', 'comment', 'DELETE FROM comments WHERE id = ?', [id], id);
       return jsonResponse({ success: true, message: '评论删除成功' }, 200, request, env);
     }
 
@@ -542,21 +559,16 @@ async function handleRequest(request, env) {
       if (!key) return jsonResponse({ success: false, message: '设置键不能为空' }, 400, request, env);
       const existing = await queryDB(env.DB, 'SELECT id FROM settings WHERE key_name = ?', [key]);
       if (existing.results.length > 0) {
-        await queryDB(env.DB, 'UPDATE settings SET value = ?, description = ? WHERE key_name = ?', [value, description || null, key]);
+        await auditedMutation('UPDATE_SETTING', 'setting',
+          'UPDATE settings SET value = ?, description = ? WHERE key_name = ?',
+          [value, description || null, key], existing.results[0].id
+        );
       } else {
-        await queryDB(env.DB, 'INSERT INTO settings (key_name, value, description) VALUES (?, ?, ?)', [key, value, description || null]);
+        await auditedMutation('UPDATE_SETTING', 'setting',
+          'INSERT INTO settings (key_name, value, description) VALUES (?, ?, ?)', [key, value, description || null]
+        );
       }
       return jsonResponse({ success: true, message: '设置更新成功' }, 200, request, env);
-    }
-
-    // 操作日志（含脱敏）
-    if (method !== 'GET' && ['POST', 'PUT', 'DELETE'].includes(method)) {
-      try {
-        await queryDB(env.DB,
-          'INSERT INTO logs (user_id, action, target_type, ip_address, user_agent) VALUES (?, ?, ?, ?, ?)',
-          [user.id, `${method} ${path}`, path.split('/')[1] || 'unknown', clientIp, request.headers.get('User-Agent') || '']
-        );
-      } catch { /* 日志失败不阻塞主流程 */ }
     }
 
     return jsonResponse({ success: false, message: 'API 路由不存在' }, 404, request, env);

@@ -784,9 +784,9 @@ function readFile(file) {
   reader.onload = e => {
     let content = e.target.result;
     if (file.name.endsWith('.html')) {
-      const tmp = document.createElement('template');
-      tmp.innerHTML = content;
-      content = tmp.content.textContent;
+      const template = document.createElement('template');
+      template.innerHTML = content;
+      content = template.content.textContent;
     }
     editor.value = content;
     updatePreview();
@@ -816,6 +816,10 @@ $('#btnExport').onclick = () => toggleModal('exportModal', true);
 $('#exportModal .modal-overlay').onclick = () => toggleModal('exportModal', false);
 
 $$('.export-btn').forEach(btn => {
+  if (btn.dataset.format === 'html' && !window.DOMPurify?.isSupported) {
+    btn.disabled = true;
+    return;
+  }
   btn.onclick = () => {
     const fmt = btn.dataset.format;
     let content, filename, mime;
@@ -828,7 +832,7 @@ $$('.export-btn').forEach(btn => {
         const end = body.indexOf('---', 3);
         if (end !== -1) {body = body.substring(end + 3).trim();}
       }
-      const html = marked.parse(body);
+      const html = window.DOMPurify.sanitize(marked.parse(body));
       content = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Article</title><style>body{font-family:system-ui;max-width:800px;margin:2em auto;padding:0 1em;line-height:1.7;color:#222}code{background:#f4f4f4;padding:2px 6px;border-radius:4px}pre{background:#f4f4f4;padding:1em;border-radius:8px;overflow-x:auto}blockquote{border-left:3px solid #ddd;padding:.5em 1em;color:#666;margin:1em 0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px}th{background:#f0f0f0}</style></head><body>${html}</body></html>`;
       filename = 'article.html'; mime = 'text/html';
     } else {
