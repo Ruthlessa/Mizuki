@@ -154,7 +154,8 @@ export default defineConfig({
 
 	output: "static",
 	server: {
-		host: '0.0.0.0',
+		// Development serves drafts; keep the default listener on loopback.
+		host: '127.0.0.1',
 		port: 3000,
 		proxy: isLocal ? {
 			'/admin': {
@@ -323,7 +324,6 @@ export default defineConfig({
 	vite: {
 		plugins: [tailwindcss(), legacySyntaxDownlevel()],
 		server: {
-			host: '0.0.0.0',
 			port: 3000,
 			watch: {
 				ignored: ['**/node_modules/**', '**/.pnpm-store/**'],

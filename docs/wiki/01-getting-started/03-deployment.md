@@ -108,6 +108,8 @@ jobs:
 
 ## 服务器部署
 
+在服务器上运行 `pnpm build`，使用 Nginx 发布生成的 `dist/` 目录。生产构建会过滤草稿。
+
 ### Nginx 配置
 
 ```nginx
@@ -128,11 +130,11 @@ server {
 }
 ```
 
-### PM2 管理
+### 从 PM2 开发服务迁移
 
-```bash
-pm2 start "pnpm dev" --name mizuki
-```
+如果之前使用 PM2 运行 `pnpm dev`，切换到上述 Nginx 配置后，执行 `pm2 delete mizuki` 停止并移除旧进程，并更新已保存的 PM2 进程列表，避免重启后恢复旧服务。
+
+`pnpm start` 和 `pnpm preview` 都用于在本地预览已构建的 `dist/`。开发服务 `pnpm dev` 会展示草稿，默认仅监听 `127.0.0.1:3000`。远程查看草稿时，请使用 SSH 隧道或具有身份验证的私有访问方式。
 
 ## Docker 部署
 
