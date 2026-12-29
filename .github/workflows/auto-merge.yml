@@ -1,53 +1,57 @@
 name: Auto Merge Dependabot PRs
 
+# 由 Dependabot 创建的 PR 在创建时就带有 automerge 标签，不会单独触发 labeled 事件，
+# 因此需要同时监听 opened；使用 pull_request_target 以获得可写 GITHUB_TOKEN
+#（Dependabot 的 pull_request 工作流令牌为只读）。
+# 仓库未开启 "Allow auto-merge" 设置，故不使用 gh pr merge --auto，
+# 而是等待状态检查通过后直接 squash 合并。
 on:
-  pull_request:
-    types: [labeled, unlabeled]
+  pull_request_target:
+    types: [opened, reopened, labeled, unlabeled, synchronize]
 
 concurrency:
-  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   auto-merge:
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.action == 'labeled' &&
-      github.event.label.name == 'automerge'
+      contains(github.event.pull_request.labels.*.name, 'automerge')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    steps:
+      - name: Wait for status checks
+        run: >-
+          gh pr checks ${{ github.event.pull_request.number }}
+          -R "${{ github.repository }}" --watch --fail-fast --interval 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Squash merge
+        run: >-
+          gh pr merge ${{ github.event.pull_request.number }}
+          -R "${{ github.repository }}" --squash --delete-branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  cancel-auto-merge:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      !contains(github.event.pull_request.labels.*.name, 'automerge')
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
     steps:
-      - name: Enable auto-merge
-        run: |
-          set -euo pipefail
-          if [[ "$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')" == "true" ]]; then
-            echo "Auto-merge is already enabled for PR #$PR_NUMBER."
-            exit 0
-          fi
-          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --auto --squash --delete-branch
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-
-  cancel-auto-merge:
-    if: >-
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.action == 'unlabeled' &&
-      github.event.label.name == 'automerge'
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
       - name: Cancel auto-merge
-        run: |
-          set -euo pipefail
-          if [[ "$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')" != "true" ]]; then
-            echo "Auto-merge is not enabled for PR #$PR_NUMBER."
-            exit 0
-          fi
-          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --cancel-auto-merge
+        # 未请求自动合并时该命令会返回非零，忽略即可
+        run: >-
+          gh pr merge --cancel-auto-merge
+          -R "${{ github.repository }}"
+          ${{ github.event.pull_request.number }} || true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
