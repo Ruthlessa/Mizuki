@@ -52,7 +52,7 @@
 		"astro": "7.5.3",
 		"astro-expressive-code": "^0.44.4",
 		"astro-icon": "^1.2.0",
-		"axios": "^1.22.0",
+		"axios": "^1.23.0",
 		"crypto-js": "^4.2.0",
 		"dayjs": "^1.11.23",
 		"hastscript": "^9.0.3",
@@ -97,7 +97,7 @@
 		"@iconify-json/material-symbols": "^1.2.103",
 		"@iconify-json/mdi": "^1.2.3",
 		"@iconify-json/simple-icons": "^1.2.107",
-		"@lhci/cli": "^0.17.0",
+		"@lhci/cli": "^0.18.0",
 		"@rollup/plugin-yaml": "^4.1.2",
 		"@types/hast": "^3.0.5",
 		"@types/markdown-it": "^14.2.0",
@@ -121,7 +121,7 @@
 		"prettier-plugin-svelte": "^3.5.0",
 		"svelte-eslint-parser": "^1.13.0",
 		"tsx": "^4.23.16",
-		"typescript-eslint": "^8.75.0"
+		"typescript-eslint": "^8.77.0"
 	},
 	"engines": {
 		"node": ">=24.12.0"
